@@ -20,15 +20,13 @@ Use a new Supabase project and keep Qorelly and customer data out of it. Run eve
 
 **2. Get its certificate.** Dashboard → Database settings → SSL Configuration → download. Save it as `deploy/supabase-ca.crt` and commit it: it is public. Get it only from the dashboard. The API refuses to deploy without it.
 
-**3. Create four secrets** in the Modal dashboard (Secrets → Custom), or in a terminal that does not keep history. Make two different passwords with `openssl rand -hex 24`. Copy the pooler host from Supabase: Connect → **Session pooler** (port 5432). `REF` is the project reference.
+**3. Create the secrets.** By hand, in the Modal dashboard (Secrets → Custom): a secret named `agentdet-owner` with the key `Postgres_db_password` and your database password as its value. Then let the script make the rest. The host and project reference are in Supabase under Connect → **Session pooler** (port 5432); neither is a password.
 
-| Secret name | Key | Value |
-|---|---|---|
-| `agentdet-owner` | `SUPABASE_DB_URL` | `postgres://postgres.REF:DATABASE-PASSWORD@POOLER-HOST:5432/postgres` |
-| `agentdet-logins` | `INGEST_PASSWORD` | first new password |
-| | `ADMIN_PASSWORD` | second new password |
-| `agentdet-api` | `DATABASE_URL` | `postgres://api_login.REF:FIRST-PASSWORD@POOLER-HOST:5432/postgres` |
-| `agentdet-admin` | `DATABASE_URL` | `postgres://admin_login.REF:SECOND-PASSWORD@POOLER-HOST:5432/postgres` |
+```sh
+python deploy/make_secrets.py aws-0-REGION.pooler.supabase.com PROJECT-REF
+```
+
+It makes two random passwords, stores them in `agentdet-logins`, `agentdet-api` and `agentdet-admin`, stores the address in `agentdet-address`, and shows none of them.
 
 **4. Deploy the API and set up the database.**
 
@@ -78,7 +76,7 @@ The link appears on your screen only. One link per visit.
 
 - **API:** `modal deploy deploy/api.py`. If there is a new migration file, run `python deploy/ops.py migrate` straight after. For a few seconds the old and new containers may both run, each with its own request count.
 - **Shop:** set the two variables from step 6, then `modal deploy deploy/shop.py`.
-- **Passwords:** change `agentdet-logins`, run `ops.py logins`, change `agentdet-api` and `agentdet-admin` to match, then deploy the API again.
+- **Passwords:** delete `agentdet-address`, `agentdet-logins`, `agentdet-api` and `agentdet-admin`, run `make_secrets.py` again, deploy the API, then run `ops.py logins`. Events sent in between are lost.
 
 ## Go back
 
@@ -89,7 +87,7 @@ To stop collecting at once: `modal app stop agent-detection-api`. The shop keeps
 ## Delete everything
 
 1. `modal app stop agent-detection-shop` and `modal app stop agent-detection-api`.
-2. Delete the four `agentdet-` secrets in Modal.
+2. Delete the five `agentdet-` secrets in Modal.
 3. Delete the Supabase project. This also deletes its backups. To keep the project and remove only our data, run this in its SQL editor:
 
 ```sql

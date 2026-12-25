@@ -9,6 +9,7 @@ import signal
 import subprocess
 import threading
 from pathlib import Path
+from urllib.parse import quote
 
 import modal
 
@@ -42,7 +43,8 @@ image = (
 
 app = modal.App("agent-detection-api", image=image)
 
-owner = modal.Secret.from_name("agentdet-owner", required_keys=["SUPABASE_DB_URL"])
+owner = modal.Secret.from_name("agentdet-owner", required_keys=["Postgres_db_password"])
+address = modal.Secret.from_name("agentdet-address", required_keys=["DB_USER", "DB_HOST"])
 logins_secret = modal.Secret.from_name("agentdet-logins", required_keys=["INGEST_PASSWORD", "ADMIN_PASSWORD"])
 api_secret = modal.Secret.from_name("agentdet-api", required_keys=["DATABASE_URL"])
 admin_secret = modal.Secret.from_name("agentdet-admin", required_keys=["DATABASE_URL"])
@@ -111,16 +113,21 @@ def run_admin(*args: str) -> dict:
     return run_node("admin.ts", *args, DATABASE_URL=os.environ["DATABASE_URL"])
 
 
-@app.function(secrets=[owner], region=REGION)
+def owner_url() -> str:
+    e = os.environ
+    return f"postgres://{e['DB_USER']}:{quote(e['Postgres_db_password'], safe='')}@{e['DB_HOST']}:5432/postgres"
+
+
+@app.function(secrets=[owner, address], region=REGION)
 def migrate() -> dict:
-    return run_node("migrate.ts", DATABASE_URL=os.environ["SUPABASE_DB_URL"])
+    return run_node("migrate.ts", DATABASE_URL=owner_url())
 
 
-@app.function(secrets=[owner, logins_secret], region=REGION)
+@app.function(secrets=[owner, address, logins_secret], region=REGION)
 def logins() -> dict:
     return run_node(
         "logins.ts",
-        DATABASE_URL=os.environ["SUPABASE_DB_URL"],
+        DATABASE_URL=owner_url(),
         INGEST_PASSWORD=os.environ["INGEST_PASSWORD"],
         ADMIN_PASSWORD=os.environ["ADMIN_PASSWORD"],
     )
