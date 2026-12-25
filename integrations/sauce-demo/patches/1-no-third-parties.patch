@@ -1,0 +1,130 @@
+diff --git a/index.html b/index.html
+index 17cc82c..64baf39 100644
+--- a/index.html
++++ b/index.html
+@@ -25,7 +25,6 @@
+     }(window.location))
+   </script>
+ 
+-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500">
+   <title>Swag Labs</title>
+ </head>
+ <body>
+diff --git a/src/index.jsx b/src/index.jsx
+index 42ab21a..667170a 100644
+--- a/src/index.jsx
++++ b/src/index.jsx
+@@ -1,4 +1,4 @@
+-import { BacktraceClient, ErrorBoundary } from "@backtrace/react";
++import { ErrorBoundary } from "./utils/noBacktrace";
+ import React from "react";
+ import { createRoot } from "react-dom/client";
+ import { Route, Routes, BrowserRouter as Router } from "react-router-dom";
+@@ -15,21 +15,9 @@ import Inventory from "./pages/Inventory";
+ import InventoryItem from "./pages/InventoryItem";
+ import Login from "./pages/Login";
+ import { ROUTES } from "./utils/Constants";
+-import { currentUser } from "./utils/Credentials";
+-import { ShoppingCart } from "./utils/shopping-cart";
+ import { InventoryData } from "./utils/InventoryData.js";
+ import { InventoryDataLong } from "./utils/InventoryDataLong.js";
+ 
+-BacktraceClient.initialize({
+-  name: "Swag Store",
+-  version: "3.0.0",
+-  url: "https://submit.backtrace.io/UNIVERSE/TOKEN/json",
+-  userAttributes: () => ({
+-    user: currentUser(),
+-    shoppingCart: ShoppingCart.getCartContents(),
+-  }),
+-});
+-
+ const routing = (
+   <ErrorBoundary>
+     <Router>
+diff --git a/src/pages/Inventory.jsx b/src/pages/Inventory.jsx
+index a2ba00c..8446627 100644
+--- a/src/pages/Inventory.jsx
++++ b/src/pages/Inventory.jsx
+@@ -12,7 +12,7 @@ import HeaderContainer from "../components/HeaderContainer";
+ import { sortAsc, sortDesc, sortHiLo, sortLoHi } from "../utils/Sorting";
+ import Select from "../components/Select";
+ import "./Inventory.css";
+-import { BacktraceClient } from "@backtrace/react";
++import { BacktraceClient } from "../utils/noBacktrace";
+ 
+ const Inventory = ({ data }) => {
+   const InventoryData = data;
+@@ -55,7 +55,7 @@ const Inventory = ({ data }) => {
+         InventoryData,
+       });
+       return alert(
+-        "Sorting is broken! This error has been reported to Backtrace.",
++        "Sorting is broken!",
+       );
+     }
+ 
+diff --git a/src/pages/InventoryItem.jsx b/src/pages/InventoryItem.jsx
+index e7130c2..169282b 100644
+--- a/src/pages/InventoryItem.jsx
++++ b/src/pages/InventoryItem.jsx
+@@ -9,7 +9,7 @@ import Button, { BUTTON_SIZES, BUTTON_TYPES } from "../components/Button";
+ import SwagLabsFooter from "../components/Footer";
+ import "./InventoryItem.css";
+ import BrokenComponent from "../components/BrokenComponent";
+-import { ErrorBoundary } from "@backtrace/react";
++import { ErrorBoundary } from "../utils/noBacktrace";
+ import getImage from "../utils/imageLoader";
+ 
+ const InventoryItem = (props) => {
+@@ -189,7 +189,6 @@ const InventoryItem = (props) => {
+                       data-test="inventory-item-desc"
+                     >
+                       A description should be here, but it failed to render!
+-                      This error has been reported to Backtrace.
+                     </div>
+                   }
+                 >
+diff --git a/src/pages/Login.jsx b/src/pages/Login.jsx
+index 457edf2..f7f248e 100644
+--- a/src/pages/Login.jsx
++++ b/src/pages/Login.jsx
+@@ -11,7 +11,7 @@ import { ROUTES, VALID_USERNAMES, VALID_PASSWORD } from "../utils/Constants";
+ import InputError, { INPUT_TYPES } from "../components/InputError";
+ import SubmitButton from "../components/SubmitButton";
+ import ErrorMessage from "../components/ErrorMessage";
+-import { BacktraceClient } from "@backtrace/react";
++import { BacktraceClient } from "../utils/noBacktrace";
+ 
+ function Login(props) {
+   const { history, location } = props;
+diff --git a/src/utils/noBacktrace.jsx b/src/utils/noBacktrace.jsx
+new file mode 100644
+index 0000000..da9d766
+--- /dev/null
++++ b/src/utils/noBacktrace.jsx
+@@ -0,0 +1,24 @@
++// Stands in for @backtrace/react in this copy of the app: same names, sends nothing anywhere.
++import { Component, isValidElement } from "react";
++
++export const BacktraceClient = {
++  initialize() {},
++  instance: { send() {} },
++};
++
++// Same behaviour as the original: show the fallback if there is one, otherwise nothing.
++export class ErrorBoundary extends Component {
++  state = { error: undefined };
++
++  static getDerivedStateFromError(error) {
++    return { error };
++  }
++
++  render() {
++    const { fallback, children } = this.props;
++    if (!this.state.error) return children;
++    const shown =
++      typeof fallback === "function" ? fallback(this.state.error) : fallback;
++    return isValidElement(shown) ? shown : null;
++  }
++}

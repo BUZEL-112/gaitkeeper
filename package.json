@@ -1,0 +1,29 @@
+{
+  "name": "agent-detection",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "build": "node packages/browser/build.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p packages/browser/tsconfig.json",
+    "db:migrate": "node packages/api/src/migrate.ts",
+    "db:logins": "node packages/api/src/logins.ts",
+    "admin": "node packages/api/src/admin.ts",
+    "start": "node packages/api/src/server.ts",
+    "test": "pnpm build && node --test --test-concurrency=1 \"tests/*.test.ts\"",
+    "test:sauce-demo": "pnpm build && node --test tests/sauce-demo.e2e.ts"
+  },
+  "devDependencies": {
+    "@agent-detection/api": "workspace:*",
+    "@agent-detection/shared": "workspace:*",
+    "@types/node": "^22.20.8",
+    "@types/pg": "8.23.1",
+    "fastify": "5.12.10",
+    "pg": "8.23.1",
+    "playwright": "1.63.0",
+    "typescript": "7.1.2"
+  }
+}

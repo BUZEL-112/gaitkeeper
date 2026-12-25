@@ -1,0 +1,113 @@
+diff --git a/index.html b/index.html
+index 64baf39..0198fc1 100644
+--- a/index.html
++++ b/index.html
+@@ -6,7 +6,7 @@
+   <meta name="robots" content="noindex">
+   <meta name="viewport" content="width=device-width, initial-scale=1" />
+   <meta name="theme-color" content="#ffffff" />
+-  <meta name="description" content="Sauce Labs Swag Labs app" />
++  <meta name="description" content="Research test copy of the Swag Labs practice shop. Not a real shop and not run by Sauce Labs." />
+   <link rel="apple-touch-icon" href="/icon-192x192.png" />
+   <link rel="manifest" href="/manifest.json"/>
+ 
+@@ -25,7 +25,8 @@
+     }(window.location))
+   </script>
+ 
+-  <title>Swag Labs</title>
++  <title>Swag Labs (research test copy)</title>
++  <!-- telemetry-tag -->
+ </head>
+ <body>
+   <noscript>You need to enable JavaScript to run this app.</noscript>
+diff --git a/src/components/ResearchNotice.css b/src/components/ResearchNotice.css
+new file mode 100644
+index 0000000..1c2c2b6
+--- /dev/null
++++ b/src/components/ResearchNotice.css
+@@ -0,0 +1,41 @@
++.research_notice {
++  position: fixed;
++  left: 0;
++  right: 0;
++  bottom: 0;
++  z-index: 2000; /* above the open menu */
++  box-sizing: border-box;
++  padding: 10px 20px;
++  background: #fff3cd;
++  border-top: 2px solid #132322;
++  color: #132322;
++  font-size: 14px;
++  line-height: 18px;
++  text-align: center;
++}
++
++.research_notice a {
++  color: inherit;
++}
++
++/* Room at the end of every page, so the notice never covers a button for good. */
++#root {
++  padding-bottom: 60px;
++}
++
++.page_wrapper {
++  height: auto;
++  min-height: calc(100vh - 60px);
++}
++
++@media only screen and (max-width: 640px) {
++  .research_notice {
++    font-size: 12px;
++    line-height: 15px;
++    padding: 8px 12px;
++  }
++
++  #root {
++    padding-bottom: 100px;
++  }
++}
+diff --git a/src/components/ResearchNotice.jsx b/src/components/ResearchNotice.jsx
+new file mode 100644
+index 0000000..c587f80
+--- /dev/null
++++ b/src/components/ResearchNotice.jsx
+@@ -0,0 +1,14 @@
++import React from "react";
++import "./ResearchNotice.css";
++
++// Always on screen, and outside the error boundary so a crashing page cannot remove it.
++const ResearchNotice = () => (
++  <aside className="research_notice" data-test="research-notice">
++    <strong>This is a research test site.</strong> It is not a real shop and is
++    not run by Sauce Labs. It records how you move, scroll, click, tap and the
++    timing of your typing, never what you type. Use made-up details only.{" "}
++    <a href="/LICENSE.txt">App licence</a>
++  </aside>
++);
++
++export default ResearchNotice;
+diff --git a/src/index.jsx b/src/index.jsx
+index 667170a..a8264e1 100644
+--- a/src/index.jsx
++++ b/src/index.jsx
+@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
+ import { Route, Routes, BrowserRouter as Router } from "react-router-dom";
+ import PrivateRoute from "./components/PrivateRoute";
+ import "./index.css";
++import ResearchNotice from "./components/ResearchNotice";
+ import Cart from "./pages/Cart";
+ import CheckOutStepOne from "./pages/CheckOutStepOne";
+ import CheckOutStepTwo from "./pages/CheckOutStepTwo";
+@@ -77,4 +78,9 @@ const routing = (
+ );
+ 
+ const root = createRoot(document.getElementById("root"));
+-root.render(routing);
++root.render(
++  <>
++    {routing}
++    <ResearchNotice />
++  </>,
++);

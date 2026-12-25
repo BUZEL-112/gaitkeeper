@@ -1,0 +1,262 @@
+diff --git a/src/components/DrawerMenu.jsx b/src/components/DrawerMenu.jsx
+index 6caa43a..870a8f9 100644
+--- a/src/components/DrawerMenu.jsx
++++ b/src/components/DrawerMenu.jsx
+@@ -65,6 +65,19 @@ const DrawerMenu = ({ history }) => {
+       >
+         All Items
+       </a>
++      <a
++        id="find_and_review_sidebar_link"
++        className="menu-item"
++        href="#"
++        onClick={(evt) => {
++          evt.preventDefault();
++          history.push(ROUTES.FIND_AND_REVIEW);
++        }}
++        data-test="find-and-review-sidebar-link"
++        role="button"
++      >
++        Find &amp; Review
++      </a>
+       <a
+         id="dynamic_catalog_sidebar_link"
+         className="menu-item"
+diff --git a/src/index.jsx b/src/index.jsx
+index a8264e1..322c7ed 100644
+--- a/src/index.jsx
++++ b/src/index.jsx
+@@ -11,6 +11,7 @@ import CheckOutStepTwo from "./pages/CheckOutStepTwo";
+ import DynamicCatalogLazyLoad from "./pages/DynamicCatalogLazyLoad";
+ import DynamicCatalogSlider from "./pages/DynamicCatalogSlider";
+ import DynamicCatalogSpinner from "./pages/DynamicCatalogSpinner";
++import FindAndReview from "./pages/FindAndReview";
+ import Finish from "./pages/Finish";
+ import Inventory from "./pages/Inventory";
+ import InventoryItem from "./pages/InventoryItem";
+@@ -44,6 +45,10 @@ const routing = (
+           path={ROUTES.INVENTORY_LIST}
+           element={<PrivateRoute component={InventoryItem} />}
+         />
++        <Route
++          path={ROUTES.FIND_AND_REVIEW}
++          element={<PrivateRoute component={FindAndReview} />}
++        />
+         <Route
+           path={ROUTES.CART}
+           element={<PrivateRoute component={Cart} />}
+diff --git a/src/pages/FindAndReview.css b/src/pages/FindAndReview.css
+new file mode 100644
+index 0000000..fc9d1b2
+--- /dev/null
++++ b/src/pages/FindAndReview.css
+@@ -0,0 +1,73 @@
++.find_review_container {
++  display: grid;
++  grid-template-columns: 1fr 1fr;
++  gap: 40px;
++  max-width: 1280px;
++  margin: 0 auto;
++  padding: 30px 15px;
++}
++
++.find_review_label {
++  display: block;
++  margin-bottom: 10px;
++  font-size: 18px;
++  font-weight: 500;
++}
++
++.find_review_input {
++  box-sizing: border-box;
++  width: 100%;
++  padding: 10px;
++  border: 1px solid #ededed;
++  border-radius: 4px;
++  color: #132322;
++  font-family: inherit;
++  font-size: 16px;
++  line-height: 24px;
++}
++
++.find_review_input:focus {
++  border-color: #132322;
++}
++
++textarea.find_review_input {
++  resize: vertical;
++}
++
++.find_review_hint {
++  margin: 8px 0 16px;
++}
++
++.find_review_list,
++.find_review_posted {
++  list-style: none;
++  margin: 20px 0 0;
++  padding: 0;
++}
++
++.find_review_list li {
++  display: flex;
++  justify-content: space-between;
++  padding: 12px 0;
++  border-bottom: 1px solid #ededed;
++}
++
++.find_review_list a {
++  color: #18583a;
++  text-decoration: none;
++}
++
++.find_review_posted li {
++  margin-bottom: 10px;
++  padding: 15px;
++  border: 1px solid #ededed;
++  border-radius: 8px;
++  white-space: pre-wrap;
++  overflow-wrap: anywhere;
++}
++
++@media only screen and (max-width: 900px) {
++  .find_review_container {
++    grid-template-columns: 1fr;
++  }
++}
+diff --git a/src/pages/FindAndReview.jsx b/src/pages/FindAndReview.jsx
+new file mode 100644
+index 0000000..a434107
+--- /dev/null
++++ b/src/pages/FindAndReview.jsx
+@@ -0,0 +1,118 @@
++import React, { useState } from "react";
++import PropTypes from "prop-types";
++import { withRouter } from "../utils/withRouter";
++import { ROUTES } from "../utils/Constants";
++import { InventoryData } from "../utils/InventoryData";
++import Button, { BUTTON_SIZES, BUTTON_TYPES } from "../components/Button";
++import HeaderContainer from "../components/HeaderContainer";
++import SwagLabsFooter from "../components/Footer";
++import "./FindAndReview.css";
++
++// Added for the research copy. The search text and the reviews live in this component's memory only: they are never put in
++// the address, stored or sent, and they are gone when you leave the page.
++const FindAndReview = ({ history }) => {
++  const [search, setSearch] = useState("");
++  const [draft, setDraft] = useState("");
++  const [reviews, setReviews] = useState([]);
++
++  const wanted = search.trim().toLowerCase();
++  const found = InventoryData.map((item, index) => ({ ...item, index })).filter(
++    ({ name, desc }) => `${name} ${desc}`.toLowerCase().includes(wanted),
++  );
++
++  const postReview = (evt) => {
++    evt.preventDefault();
++    if (!draft.trim()) return;
++    setReviews([draft.trim(), ...reviews]);
++    setDraft("");
++  };
++
++  return (
++    <div id="page_wrapper" className="page_wrapper">
++      <div id="contents_wrapper">
++        <HeaderContainer secondaryTitle="Find & Review" />
++        <div className="find_review_container" role="main">
++          <section>
++            <form role="search" onSubmit={(evt) => evt.preventDefault()}>
++              <label className="find_review_label" htmlFor="product-search">
++                Find a product
++              </label>
++              <input
++                id="product-search"
++                className="find_review_input"
++                type="text"
++                autoComplete="off"
++                placeholder="Try bike, shirt or fleece"
++                value={search}
++                onChange={(evt) => setSearch(evt.target.value)}
++                data-test="product-search"
++              />
++            </form>
++            <ul className="find_review_list" data-test="search-results">
++              {found.map(({ index, name, price }) => (
++                <li key={index}>
++                  <a
++                    href="#"
++                    onClick={(evt) => {
++                      evt.preventDefault();
++                      history.push(`${ROUTES.INVENTORY_LIST}?id=${index}`);
++                    }}
++                  >
++                    {name}
++                  </a>
++                  <span>${price}</span>
++                </li>
++              ))}
++              {found.length === 0 && <li>No products found</li>}
++            </ul>
++          </section>
++
++          <section>
++            <form onSubmit={postReview}>
++              <label className="find_review_label" htmlFor="review-text">
++                Write a review
++              </label>
++              <textarea
++                id="review-text"
++                className="find_review_input"
++                rows={6}
++                placeholder="What did you like? What would you change?"
++                value={draft}
++                onChange={(evt) => setDraft(evt.target.value)}
++                data-test="review-text"
++              />
++              <p className="find_review_hint">
++                Reviews are not sent or saved. They disappear when you leave
++                this page.
++              </p>
++              <Button
++                label="Post review"
++                onClick={postReview}
++                size={BUTTON_SIZES.MEDIUM}
++                testId="post-review"
++                type={BUTTON_TYPES.ACTION}
++              />
++            </form>
++            <ul className="find_review_posted" data-test="posted-reviews">
++              {reviews.map((text, i) => (
++                <li key={reviews.length - i}>{text}</li>
++              ))}
++            </ul>
++          </section>
++        </div>
++      </div>
++      <SwagLabsFooter />
++    </div>
++  );
++};
++
++FindAndReview.propTypes = {
++  /**
++   * The history
++   */
++  history: PropTypes.shape({
++    push: PropTypes.func.isRequired,
++  }).isRequired,
++};
++
++export default withRouter(FindAndReview);
+diff --git a/src/utils/Constants.js b/src/utils/Constants.js
+index 7b5ce2c..d3316a2 100644
+--- a/src/utils/Constants.js
++++ b/src/utils/Constants.js
+@@ -14,6 +14,7 @@ export const ROUTES = {
+   INVENTORY_LONG: "/inventory-long.html",
+   INVENTORY_LIST: "/inventory-item.html",
+   CART: "/cart.html",
++  FIND_AND_REVIEW: "/find-and-review.html",
+   CHECKOUT_STEP_ONE: "/checkout-step-one.html",
+   CHECKOUT_STEP_TWO: "/checkout-step-two.html",
+   CHECKOUT_COMPLETE: "/checkout-complete.html",

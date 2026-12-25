@@ -1,0 +1,4 @@
+{
+  "name": "@agent-detection/api", "private": true, "version": "0.1.0", "type": "module",
+  "dependencies": { "@agent-detection/shared": "workspace:*", "fastify": "5.12.10", "pg": "8.23.1" }
+}

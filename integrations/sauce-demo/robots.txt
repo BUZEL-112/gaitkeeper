@@ -1,0 +1,5 @@
+# Kept out of search results by "noindex" in the page and in the X-Robots-Tag header, which a crawler must be able to read.
+# Nothing is disallowed here on purpose: a "Disallow: /" would hide that noindex, and would turn away the AI agents this
+# research site is meant to observe.
+User-agent: *
+Disallow:

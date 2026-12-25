@@ -1,0 +1,22 @@
+{
+  "name": "Sauce Demo research copy",
+  "allowedOrigins": ["http://localhost:3000"],
+  "sampleRate": 1,
+  "routing": "path",
+  "retentionDays": 90,
+  "excludedSelectors": ["#password"],
+  "routes": [
+    "/",
+    "/inventory.html",
+    "/inventory-long.html",
+    "/inventory-item.html",
+    "/find-and-review.html",
+    "/cart.html",
+    "/checkout-step-one.html",
+    "/checkout-step-two.html",
+    "/checkout-complete.html",
+    "/dynamic-catalog-lazy-load.html",
+    "/dynamic-catalog-spinner.html",
+    "/dynamic-catalog-slider.html"
+  ]
+}
