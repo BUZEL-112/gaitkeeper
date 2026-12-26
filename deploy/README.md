@@ -8,7 +8,7 @@ Two separate Modal apps and one Supabase database:
 | `agent-detection-api` | the event API | only a login that can add events |
 | same app, separate functions | set-up, reports, daily purge | owner or admin login, each only where needed |
 
-Nothing in this folder has been run against Modal or Supabase yet. Steps marked **check** are the things only a live system can show.
+First deployed on 26 December 2026, on Postgres 17. Then: both logins worked through the pooler; two scripted visits were stored with no lost events; no typed text, password or address was found in the database; Modal's own request list showed no visitor addresses. Repeat the steps marked **check** after bigger changes.
 
 **Your data leaves Nigeria.** Neither guide lists a Supabase region there. These files choose the EU: create the database in West EU (Ireland), and Modal runs the containers in `eu` and routes traffic through `eu-west`. Say so in your notice to test participants, and check what your data protection rules ask for.
 
@@ -43,7 +43,7 @@ If `report` says a password is wrong (`Failed: 28P01`), wait a minute and try ag
 **5. Register the shop.** `WORKSPACE` is your Modal workspace name; `modal deploy` printed it in the API's address.
 
 ```sh
-python deploy/ops.py create-site https://WORKSPACE--agent-detection-shop.modal.run
+python deploy/ops.py create-site https://WORKSPACE--agent-detection-shop.eu-west.modal.run
 ```
 
 It prints the site key, `pk_...`. The key is not a secret.
@@ -51,7 +51,7 @@ It prints the site key, `pk_...`. The key is not a secret.
 **6. Deploy the shop.**
 
 ```sh
-export TELEMETRY_ORIGIN=https://WORKSPACE--agent-detection-api.modal.run
+export TELEMETRY_ORIGIN=https://WORKSPACE--agent-detection-api.eu-west.modal.run
 export SITE_KEY=pk_...
 modal deploy deploy/shop.py
 ```

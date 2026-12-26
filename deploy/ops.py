@@ -2,7 +2,7 @@
 
   python deploy/ops.py migrate
   python deploy/ops.py logins
-  python deploy/ops.py create-site https://WORKSPACE--agent-detection-shop.modal.run
+  python deploy/ops.py create-site https://WORKSPACE--agent-detection-shop.eu-west.modal.run
   python deploy/ops.py create-run --site pk_... --visitor human --participant P001 --task buy-backpack
   python deploy/ops.py report
   python deploy/ops.py purge
